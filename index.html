@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NEXUS · 6-API Dashboard</title>
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            ui:   ['Outfit','sans-serif'],
+            mono: ['JetBrains Mono','monospace'],
+          },
+          colors: {
+            dark:  { DEFAULT:'#05070a', 100:'#0b0f16', 200:'#111720', 300:'#192030' },
+            cyan:  { DEFAULT:'#22d3ee', dim:'rgba(34,211,238,0.1)' },
+            green: { DEFAULT:'#4ade80', dim:'rgba(74,222,128,0.1)' },
+            amber: { DEFAULT:'#fbbf24', dim:'rgba(251,191,36,0.1)' },
+            rose:  { DEFAULT:'#f43f5e', dim:'rgba(244,63,94,0.1)'  },
+            violet:{ DEFAULT:'#a78bfa', dim:'rgba(167,139,250,0.1)' },
+          },
+        }
+      }
+    }
+  </script>
+
+  <!-- Custom styles + component CSS -->
+  <link rel="stylesheet" href="styles/theme.css">
+  <link rel="stylesheet" href="styles/components.css">
+
+  <!-- YouTube API -->
+  <script src="https://www.youtube.com/iframe_api"></script>
+</head>
+<body class="font-ui">
+
+<!-- ════════════ TOPBAR ════════════ -->
+<header id="topbar" class="flex items-center justify-between px-6">
+  <div class="flex items-center gap-3">
+    <div class="w-2 h-2 rounded-full bg-cyan-DEFAULT" style="box-shadow:0 0 8px var(--c-cyan);animation:pulseGlow 2s ease-in-out infinite;"></div>
+    <span class="font-mono text-xs tracking-widest text-white/60">PULSE</span>
+    <span class="font-mono text-xs tracking-widest" style="color:var(--c-cyan);">DASH</span>
+    <span class="font-mono text-[10px] text-white/20 ml-1">v3.0</span>
+  </div>
+
+  <div class="flex items-center gap-5">
+    <div id="api-pips" class="flex items-center gap-4 hidden sm:flex"></div>
+    <div class="nx-pill">
+      <span class="led led-green"></span>
+      <span class="font-mono text-[10px] text-white/50">6 APIS LIVE</span>
+    </div>
+    <span id="clock" class="font-mono text-xs text-white/30" style="min-width:52px;text-align:right;">--:--:--</span>
+  </div>
+</header>
+
+<!-- ════════════ GRID ════════════ -->
+<div class="sections">
+
+  <!-- ───── 1. GEOLOCATION ───── -->
+  <section class="section">
+    <div class="section-header">
+      <span class="section-number">1</span>
+      <span class="section-title">📍 Geolocation</span>
+      <span id="geo-status" class="section-status"></span>
+    </div>
+    <div class="section-content">
+      <div id="map-wrap">
+        <iframe id="map-frame" title="Map" loading="lazy"></iframe>
+      </div>
+      <div class="geo-grid">
+        <div class="geo-item"><div class="lbl">City</div><div class="val" id="geo-city">—</div></div>
+        <div class="geo-item"><div class="lbl">Country</div><div class="val" id="geo-country">—</div></div>
+        <div class="geo-item"><div class="lbl">Coordinates</div><div class="val text-[11px]" id="geo-coords">—</div></div>
+        <div class="geo-item"><div class="lbl">ISP / Org</div><div class="val text-[11px]" id="geo-org">—</div></div>
+      </div>
+      <div class="section-actions">
+        <span class="nx-badge text-cyan-DEFAULT border-cyan-DEFAULT/40 bg-cyan-dim">ipapi · GPS</span>
+        <button id="geo-btn" class="nx-btn nx-btn-cyan text-[11px] px-3 py-1.5">⊕ Exact Location</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ───── 2. SOCIAL — TWITTER ───── -->
+  <section class="section">
+    <div class="section-header">
+      <span class="section-number">2</span>
+      <span class="section-title">🐦 Social — Twitter</span>
+    </div>
+    <div class="section-content">
+      <div class="flex gap-2 mb-3">
+        <input id="twitter-user" class="nx-input flex-1" type="text" placeholder="Twitter username…" value="elonmusk">
+        <button id="twitter-load" class="nx-btn nx-btn-green whitespace-nowrap">⊕ Load</button>
+      </div>
+      <div id="twitter-chips" class="flex gap-2 flex-wrap mb-4"></div>
+
+      <!-- Two-column layout: Profile | Tweets -->
+      <div class="grid grid-cols-12 gap-4">
+        <!-- LEFT: User Profile -->
+        <div class="col-span-12 lg:col-span-4">
+          <div id="twitter-profile" class="twitter-profile">
+            <div class="skeleton" style="height:280px;border-radius:12px;"></div>
+          </div>
+        </div>
+
+        <!-- RIGHT: Tweets Feed -->
+        <div class="col-span-12 lg:col-span-8">
+          <div class="nx-label mb-2">RECENT TWEETS</div>
+          <div id="twitter-feed" class="flex flex-col gap-2 max-h-96 overflow-y-auto pr-1">
+            <!-- tweets injected -->
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ───── 3. E-COMMERCE ───── -->
+  <section class="section">
+    <div class="section-header">
+      <span class="section-number">3</span>
+      <span class="section-title">🛒 E-Commerce</span>
+    </div>
+    <div class="section-content">
+      <div class="flex gap-2 mb-3 flex-wrap">
+        <input id="shop-search" class="nx-input flex-1 min-w-28" type="text" placeholder="Search products…">
+        <select id="shop-cat" class="nx-input" style="width:140px;cursor:pointer;">
+          <option value="">All Categories</option>
+        </select>
+        <button id="shop-load" class="nx-btn">↻ Load</button>
+      </div>
+      <div id="shop-grid" class="prod-grid">
+        <!-- products injected -->
+      </div>
+    </div>
+  </section>
+
+  <!-- ───── 4. DATABASE ───── -->
+  <section class="section">
+    <div class="section-header">
+      <span class="section-number">4</span>
+      <span class="section-title">🗄️ Cloud Database</span>
+    </div>
+    <div class="section-content">
+      <div class="flex flex-col gap-2 mb-3">
+        <div class="flex gap-2">
+          <input id="db-name"  class="nx-input flex-1" type="text"  placeholder="Full name…">
+          <input id="db-email" class="nx-input flex-1" type="email" placeholder="Email address…">
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="db-submit" class="nx-btn nx-btn-cyan shrink-0">+ Register</button>
+          <span id="db-st" class="font-mono text-[11px]" style="color:rgba(255,255,255,.2);">Ready</span>
+        </div>
+      </div>
+      <div class="db-table-wrap">
+        <table class="db-table">
+          <thead><tr>
+            <th>#</th><th>Name</th><th>Email</th><th>Time</th>
+          </tr></thead>
+          <tbody id="db-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ───── 5. SMS PROTOCOL ───── -->
+  <section class="section">
+    <div class="section-header">
+      <span class="section-number">5</span>
+      <span class="section-title">📱 SMS Protocol</span>
+    </div>
+    <div class="section-content">
+      <div class="flex flex-col gap-2 mb-3">
+        <div class="flex items-center gap-2">
+          <span class="font-mono text-[10px] text-white/25 uppercase tracking-widest w-5">TO</span>
+          <input id="sms-to" class="nx-input flex-1" type="tel" placeholder="+52 844 000 0000">
+        </div>
+        <textarea id="sms-body" class="nx-input resize-none" rows="3"
+          placeholder="Type message… (Ctrl+Enter to send)" maxlength="160"></textarea>
+        <div class="flex items-center justify-between">
+          <span id="sms-chars" class="font-mono text-[10px]" style="color:rgba(255,255,255,.25);">0/160</span>
+          <button id="sms-send" class="nx-btn nx-btn-rose px-4">Send ↗</button>
+        </div>
+      </div>
+      <div class="flex items-center gap-2 mb-2">
+        <span class="nx-label">Message Log</span>
+      </div>
+      <div id="sms-log" class="flex flex-col gap-2 max-h-44 overflow-y-auto pr-1">
+        <!-- messages injected -->
+      </div>
+    </div>
+  </section>
+
+  <!-- ───── 6. STREAMING — YOUTUBE ───── -->
+  <section class="section">
+    <div class="section-header">
+      <span class="section-number">6</span>
+      <span class="section-title">🎵 Streaming — YouTube</span>
+    </div>
+    <div class="section-content">
+      <div class="flex gap-2 mb-3">
+        <input id="yt-search" class="nx-input flex-1"
+          placeholder="lofi · jazz · study · synthwave · indie · hip-hop…">
+        <button id="yt-load" class="nx-btn nx-btn-cyan">▶ Play</button>
+      </div>
+      <div class="grid grid-cols-12 gap-3">
+        <div class="col-span-12 lg:col-span-7">
+          <div id="yt-player-wrap">
+            <div class="yt-placeholder">
+              <span style="font-size:2rem;">▶</span>
+              <span>Loading YouTube…</span>
+            </div>
+          </div>
+          <div id="yt-now" class="flex items-center gap-2 mt-2 p-2 rounded-lg"
+               style="background:var(--c-s2);border:1px solid var(--c-border);">
+            <span class="font-mono text-[10px] text-white/30">NOW STREAMING</span>
+          </div>
+        </div>
+        <div class="col-span-12 lg:col-span-5">
+          <div class="nx-label mb-2">PLAYLISTS</div>
+          <div id="yt-playlist" class="yt-playlist">
+            <!-- tracks injected -->
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</div><!-- /sections -->
+
+<!-- Toast container -->
+<div id="toast-root"></div>
+
+<!-- Scripts -->
+<script src="js/core.js"></script>
+<script src="js/api.js"></script>
+<script src="js/ui.js"></script>
+
+</body>
+</html>
